@@ -101,13 +101,13 @@ def ver_mes_anio(mes, anio):
     except sqlite3.Error as e:
         print(f"Error en la base de datos {e}")
 
-def actualizar_gasto(detalle_nuevo, importe, categoria, fecha, detalle):
+def actualizar_gasto(detalle_nuevo, importe, categoria, fecha_nueva, detalle, fecha):
     try:
         with sqlite3.connect("bd/registro_gastos.db") as conexion:   
             cur = conexion.cursor()
             cur.execute('''UPDATE gastos
             SET  detalle=?, importe=?, categoria=?, fecha=?
-            WHERE detalle = ?  ''',( detalle_nuevo, importe, categoria, fecha, detalle))
+            WHERE detalle = ? AND fecha = ? ''',( detalle_nuevo, importe, categoria, fecha_nueva, detalle, fecha))
             conexion.commit()
         print(f"{cur.rowcount} gastos modificados")
     except sqlite3.Error as e:
