@@ -38,7 +38,7 @@ def ver_gastos():
     try:
         with sqlite3.connect("bd/registro_gastos.db") as conexion:
             cur = conexion.cursor()
-            cur.execute('SELECT detalle, importe, categoria, fecha FROM gastos ORDER BY fecha')
+            cur.execute('SELECT id as numero, detalle, importe, categoria, fecha FROM gastos ORDER BY fecha')
             filas = cur.fetchall()
             # for fila in filas:
             #     print("Aqui modifique", fila)
@@ -64,7 +64,7 @@ def buscar_gasto_detalle(detalle):
     try:
         with sqlite3.connect("bd/registro_gastos.db") as conexion:
             cur = conexion.cursor()
-            cur.execute('SELECT detalle, importe, fecha FROM gastos WHERE detalle LIKE ? ORDER BY fecha', (f"%{detalle}%",))
+            cur.execute('SELECT id, detalle, importe, fecha FROM gastos WHERE detalle LIKE ? ORDER BY fecha', (f"%{detalle}%",))
             fila = cur.fetchall()
             # print("aqui modifique", fila)
 
@@ -101,13 +101,13 @@ def ver_mes_anio(mes, anio):
     except sqlite3.Error as e:
         print(f"Error en la base de datos {e}")
 
-def actualizar_gasto(detalle_nuevo, importe, categoria, fecha, detalle):
+def actualizar_gasto(detalle_nuevo, importe, categoria, fecha, item):
     try:
         with sqlite3.connect("bd/registro_gastos.db") as conexion:   
             cur = conexion.cursor()
             cur.execute('''UPDATE gastos
             SET  detalle=?, importe=?, categoria=?, fecha=?
-            WHERE detalle = ?  ''',( detalle_nuevo, importe, categoria, fecha, detalle))
+            WHERE id = ?  ''',(detalle_nuevo, importe, categoria, fecha, item))
             conexion.commit()
         print(f"{cur.rowcount} gastos modificados")
     except sqlite3.Error as e:

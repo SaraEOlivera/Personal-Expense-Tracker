@@ -11,9 +11,8 @@ def ver_gastos():
         print("**********************************")
         print("Estos son los gastos registrados:")
         for gasto in lista:
-            detalle, importe, categoria, fecha = gasto
-            print(f"{detalle}: ${importe} categoria: {categoria} - {fecha}")
-
+            numero, detalle, importe, categoria, fecha = gasto
+            print(f"{numero}_ {detalle}: ${importe} categoria: {categoria} - {fecha}")
 
 def buscar_gastos():
     salir = False
@@ -62,8 +61,8 @@ def buscar_gastos():
                         print("**********************************")
                         print(f"Estos son los gastos registrados con detalle {detalle}:")
                         for gasto in lista:
-                            detalle, importe, fecha = gasto
-                            print(f"{detalle}: ${importe} - {fecha}")
+                            item, detalle, categoria, importe, fecha = gasto
+                            print(f"{item}. {detalle}: ${importe} categoria: {categoria} - {fecha}")
 
                 elif opcion == 3:
                     categoria = input("Ingrese la categoria de los gastos que busca: ").strip()
@@ -135,27 +134,43 @@ def actualizar_gastos():
         if detalle.isnumeric():
             print("Debe ingresar texto")
             return
-
-        nuevo_detalle = input("Ingrese o reescriba el detalle: ")
-        nueva_categoria = input("Ingrese o reescriba la categoria: ")
-        if not nuevo_detalle.strip() or not nueva_categoria.strip():
-            print(f"Ingresó campo vacío")
-            return
-        if nuevo_detalle.isnumeric() or nueva_categoria.isnumeric():
-            print("Debe ingresar texto")
-            return
-        nuevo_importe = float(input("Ingrese el nuevo importe: "))
-        if nuevo_importe <= 0:
-            print("El importe de gasto no puede ser 0 o un numero negativo")
-            return
-        nueva_fecha = input("Ingrese la fecha del gasto (YYYY-MM-DD): ").strip()
-        try:
-            fecha_ingresada = date.fromisoformat(nueva_fecha)
-        except ValueError:
-            print("Ingrese fecha con formato YYYY-MM-DD")
-            return
         
-        db.actualizar_gasto(nuevo_detalle, nuevo_importe, nueva_categoria, fecha_ingresada, detalle)
+        print(f"Gastos correspondientes al detalle {detalle}: ")
+        lista = db.buscar_gasto_detalle(detalle)
+        if not lista:
+            print(f"No hay gastos registrados con el detalle {detalle}")
+        else:
+            print("**********************************")
+            print(f"Estos son los gastos registrados con detalle {detalle}:")
+            for gasto in lista:
+                numero, detalle, importe, fecha = gasto
+                print(f"{numero}. {detalle}: ${importe}  - {fecha}")
+
+        item = int(input("Seleccione el numero de gasto que quiere modificar: "))
+        if not item:
+            print(f"No hay un item {item}")
+            return
+        else: 
+            nuevo_detalle = input("Ingrese o reescriba el detalle: ")
+            nueva_categoria = input("Ingrese o reescriba la categoria: ")
+            if not nuevo_detalle.strip() or not nueva_categoria.strip():
+                print(f"Ingresó campo vacío")
+                return
+            if nuevo_detalle.isnumeric() or nueva_categoria.isnumeric():
+                print("Debe ingresar texto")
+                return
+            nuevo_importe = float(input("Ingrese el nuevo importe: "))
+            if nuevo_importe <= 0:
+                print("El importe de gasto no puede ser 0 o un numero negativo")
+                return
+            nueva_fecha = input("Ingrese la fecha del gasto (YYYY-MM-DD): ").strip()
+            try:
+                fecha_ingresada = date.fromisoformat(nueva_fecha)
+            except ValueError:
+                print("Ingrese fecha con formato YYYY-MM-DD")
+                return
+        
+            db.actualizar_gasto(nuevo_detalle, nuevo_importe, nueva_categoria, fecha_ingresada, item)
         
 
     except ValueError:
@@ -191,7 +206,7 @@ def calcular_total():
         print("Total de gastos registrados:")
         suma = 0
         for gasto in lista:
-            detalle, importe, categoria, fecha = gasto
+            item, detalle, importe, categoria, fecha = gasto
             suma += importe
         print(f"Total: {suma}")
 
@@ -235,7 +250,7 @@ def agrupar_categorias():
         lista_importes = []
         lista_categorias = []
         for gasto in lista:
-            detalle, importe, categoria, fecha = gasto
+            item, detalle, importe, categoria, fecha = gasto
             lista_importes.append(importe)
             lista_categorias.append(categoria.title())
     
