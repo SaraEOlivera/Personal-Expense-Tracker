@@ -191,11 +191,30 @@ def eliminar_gastos():
         if detalle_ingresado.isnumeric():
             print("Debe ingresar texto")
             return
-        fecha_ingresada = input("Ingrese la fecha: ").strip()
-        if not fecha_ingresada:
-            print(f"{fecha_ingresada} no es un dato correcto")
+        
+        print(f"Gastos correspondientes al detalle {detalle_ingresado}:")
+        lista = db.buscar_gasto_detalle(detalle_ingresado)
+        if not lista:
+            print(f"No hay gastos registrados bajo el detalle {detalle_ingresado}")
             return
-        db.eliminar_gasto(detalle_ingresado, fecha_ingresada)
+        else:
+            print("****************************************")
+            print(f"Estos son los gastos registrados de {detalle_ingresado}:")
+            for gasto in lista:
+                numero, detalle, importe, fecha = gasto
+                print(f"{numero}. {detalle} ${importe} - {fecha}")
+
+            item = int(input("Ingrese el numero de gasto a eliminar: "))
+            lista_id = []
+            for gasto in lista:
+                numero = lista_id.append(gasto[0])
+
+            if item not in lista_id:
+                print(f"{item} no corresponde a un elemento registrado")
+                return
+            db.eliminar_gasto(item)
+    except ValueError:
+        print("Escribir los números en forma numérica")
     except Exception as e:
         print(f"{e}. Error.")
 
