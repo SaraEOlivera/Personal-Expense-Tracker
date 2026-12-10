@@ -139,6 +139,7 @@ def actualizar_gastos():
         lista = db.buscar_gasto_detalle(detalle)
         if not lista:
             print(f"No hay gastos registrados con el detalle {detalle}")
+            return
         else:
             print("**********************************")
             print(f"Estos son los gastos registrados con detalle {detalle}:")
@@ -146,11 +147,14 @@ def actualizar_gastos():
                 numero, detalle, importe, fecha = gasto
                 print(f"{numero}. {detalle}: ${importe}  - {fecha}")
 
-        item = int(input("Seleccione el numero de gasto que quiere modificar: "))
-        if not item:
-            print(f"No hay un item {item}")
-            return
-        else: 
+            item = int(input("Seleccione el numero de gasto que quiere modificar: "))
+            ids = []
+            for gasto in lista:
+                numero = ids.append(gasto[0])
+            if item not in ids:
+                print(f"El numero {item} no está dentro de los registrados")
+                return
+            
             nuevo_detalle = input("Ingrese o reescriba el detalle: ")
             nueva_categoria = input("Ingrese o reescriba la categoria: ")
             if not nuevo_detalle.strip() or not nueva_categoria.strip():
@@ -167,14 +171,13 @@ def actualizar_gastos():
             try:
                 fecha_ingresada = date.fromisoformat(nueva_fecha)
             except ValueError:
-                print("Ingrese fecha con formato YYYY-MM-DD")
-                return
-        
+                print("Ingrese fecha con formato YYYY-MM-DD")                        
+                
             db.actualizar_gasto(nuevo_detalle, nuevo_importe, nueva_categoria, fecha_ingresada, item)
         
 
     except ValueError:
-        print("Escribir los gastos de forma numérica y mayores a 0.")
+        print("Escribir los datos de forma numérica y mayores a 0.")
     except Exception as e:
         print(f"{e}. Error.")
 
