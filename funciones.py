@@ -12,7 +12,7 @@ def ver_gastos():
         print("Estos son los gastos registrados:")
         for gasto in lista:
             numero, detalle, importe, categoria, fecha = gasto
-            print(f"{numero}_ {detalle}: ${importe} categoria: {categoria} - {fecha}")
+            print(f"{numero}. {detalle}: ${importe} categoria: {categoria} - {fecha}")
 
 def buscar_gastos():
     salir = False
@@ -61,8 +61,8 @@ def buscar_gastos():
                         print("**********************************")
                         print(f"Estos son los gastos registrados con detalle {detalle}:")
                         for gasto in lista:
-                            item, detalle, categoria, importe, fecha = gasto
-                            print(f"{item}. {detalle}: ${importe} categoria: {categoria} - {fecha}")
+                            item, detalle, importe, fecha = gasto
+                            print(f"{item}. {detalle}: ${importe} - {fecha}")
 
                 elif opcion == 3:
                     categoria = input("Ingrese la categoria de los gastos que busca: ").strip()
@@ -89,25 +89,35 @@ def buscar_gastos():
     finally:
         print("Vuelve al menu anterior")
 
+def tiene_letras(texto):
+    for letra in texto:
+        if letra.isalpha():
+            return True
+        else:
+            return False
+
 def agregar_gasto(anio_min:int, anio_max:int)-> str:
     print("AGREGAR UN GASTO:")
     try:
         detalle = input("Ingrese el detalle del gasto: ").strip()
+        if not tiene_letras(detalle):
+            print(f"El detalle '{detalle}' debe contener letras")
+            return
         categoria = input("Ingrese categoria del gasto: ").strip()
+        if not tiene_letras(categoria):
+            print(f"La categoría '{categoria}' debe contener letras")
+            return
+
         if not detalle or not categoria:
             print(f"Ingresó campo vacío")
             return
-        elif not detalle.isalpha() or not categoria.isalpha():
-            print("No ingresar caracteres especiales")
-            return
-        elif detalle.isnumeric() or categoria.isnumeric():
-            print("Debe ingresar texto")
-            return
+
         importe = float(input("Ingrese el importe del gasto: "))
         if importe <= 0:
             print("El importe de gasto no puede ser 0 o un numero negativo")
             return
         fecha = input(f"Ingrese la fecha del gasto (DD-MM-YYYY) entre {anio_min} y {anio_max}: ").strip()
+        
         try:
             fecha_ingresada = datetime.strptime(fecha, "%d-%m-%Y")
             if not (anio_min <= fecha_ingresada.year <= anio_max):
@@ -117,8 +127,10 @@ def agregar_gasto(anio_min:int, anio_max:int)-> str:
         except ValueError:
             print("Ingrese fecha con formato DD-MM-YYYY")
             return
+        
         db.insertar_gasto(detalle, importe, categoria, fecha_modificada)
         print(f"Gasto {detalle} registrado")
+
     except ValueError:
         print("Escribir los gastos de forma numérica y mayores a 0.")
     except Exception as e:
@@ -131,9 +143,9 @@ def actualizar_gastos():
         if not detalle.strip():
             print(f"Ingresó campo vacío")
             return
-        if detalle.isnumeric():
-            print("Debe ingresar texto")
-            return
+        # if detalle.isnumeric():
+        #     print("Debe ingresar texto")
+        #     return
         
         print(f"Gastos correspondientes al detalle {detalle}: ")
         lista = db.buscar_gasto_detalle(detalle)
@@ -152,7 +164,7 @@ def actualizar_gastos():
             for gasto in lista:
                 numero = ids.append(gasto[0])
             if item not in ids:
-                print(f"El numero {item} no está dentro de los registrados")
+                print(f"El número {item} no está dentro de los registrados")
                 return
             
             nuevo_detalle = input("Ingrese o reescriba el detalle: ")
@@ -160,9 +172,13 @@ def actualizar_gastos():
             if not nuevo_detalle.strip() or not nueva_categoria.strip():
                 print(f"Ingresó campo vacío")
                 return
-            if nuevo_detalle.isnumeric() or nueva_categoria.isnumeric():
-                print("Debe ingresar texto")
+            if not tiene_letras(nuevo_detalle):
+                print(f"{nuevo_detalle} debe contener letras")
+                return                  
+            if not tiene_letras(nueva_categoria):
+                print(f"{nueva_categoria} debe contener letras")
                 return
+            
             nuevo_importe = float(input("Ingrese el nuevo importe: "))
             if nuevo_importe <= 0:
                 print("El importe de gasto no puede ser 0 o un numero negativo")
@@ -209,10 +225,20 @@ def eliminar_gastos():
             for gasto in lista:
                 numero = lista_id.append(gasto[0])
 
-            if item not in lista_id:
+            if item in lista_id:
+                for gasto in lista:
+                    numero, detalle, importe, fecha = gasto
+                    if numero == item:
+                        print(f"{numero}. {detalle} ${importe} - {fecha}")
+                respuesta = input("Confirma que desea eliminar este gasto? S/N ").strip().lower()
+                if respuesta == "s":
+                    db.eliminar_gasto(item)
+                else:
+                    print("No se eliminó el elemento")
+                    return
+            else:
                 print(f"{item} no corresponde a un elemento registrado")
                 return
-            db.eliminar_gasto(item)
     except ValueError:
         print("Escribir los números en forma numérica")
     except Exception as e:
