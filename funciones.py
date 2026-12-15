@@ -1,5 +1,6 @@
 from datetime import date
 from datetime import datetime
+import validaciones
 import db
 
 def ver_gastos():
@@ -89,22 +90,28 @@ def buscar_gastos():
     finally:
         print("Vuelve al menu anterior")
 
-def tiene_letras(texto):
-    for letra in texto:
-        if letra.isalpha():
-            return True
-        else:
-            return False
+# def tiene_letras(texto):
+#     for letra in texto:
+#         if letra.isalpha():
+#             return True
+#         else:
+#             return False
+
+# def importe_invalido(importe):
+#     if not math.isfinite(importe) or importe <= 0:
+#         return True
+#     else:
+#         return False
 
 def agregar_gasto(anio_min:int, anio_max:int)-> str:
     print("AGREGAR UN GASTO:")
     try:
         detalle = input("Ingrese el detalle del gasto: ").strip()
-        if not tiene_letras(detalle):
+        if not validaciones.tiene_letras(detalle):
             print(f"El detalle '{detalle}' debe contener letras")
             return
         categoria = input("Ingrese categoria del gasto: ").strip()
-        if not tiene_letras(categoria):
+        if not validaciones.tiene_letras(categoria):
             print(f"La categoría '{categoria}' debe contener letras")
             return
 
@@ -113,11 +120,11 @@ def agregar_gasto(anio_min:int, anio_max:int)-> str:
             return
 
         importe = float(input("Ingrese el importe del gasto: "))
-        if importe <= 0:
-            print("El importe de gasto no puede ser 0 o un numero negativo")
+        if validaciones.importe_invalido(importe): #True
+            print(f"{importe} debe corresponder con el importe del gasto y ser un número mayor a 0")
             return
-        fecha = input(f"Ingrese la fecha del gasto (DD-MM-YYYY) entre {anio_min} y {anio_max}: ").strip()
         
+        fecha = input(f"Ingrese la fecha del gasto (DD-MM-YYYY) entre {anio_min} y {anio_max}: ").strip()
         try:
             fecha_ingresada = datetime.strptime(fecha, "%d-%m-%Y")
             if not (anio_min <= fecha_ingresada.year <= anio_max):
@@ -143,9 +150,6 @@ def actualizar_gastos():
         if not detalle.strip():
             print(f"Ingresó campo vacío")
             return
-        # if detalle.isnumeric():
-        #     print("Debe ingresar texto")
-        #     return
         
         print(f"Gastos correspondientes al detalle {detalle}: ")
         lista = db.buscar_gasto_detalle(detalle)
@@ -172,17 +176,18 @@ def actualizar_gastos():
             if not nuevo_detalle.strip() or not nueva_categoria.strip():
                 print(f"Ingresó campo vacío")
                 return
-            if not tiene_letras(nuevo_detalle):
+            if not validaciones.tiene_letras(nuevo_detalle):
                 print(f"{nuevo_detalle} debe contener letras")
                 return                  
-            if not tiene_letras(nueva_categoria):
+            if not validaciones.tiene_letras(nueva_categoria):
                 print(f"{nueva_categoria} debe contener letras")
                 return
             
             nuevo_importe = float(input("Ingrese el nuevo importe: "))
-            if nuevo_importe <= 0:
-                print("El importe de gasto no puede ser 0 o un numero negativo")
+            if validaciones.importe_invalido(importe):
+                print(f"{nuevo_importe} debe corresponder con el importe del gasto y ser un número mayor a 0")
                 return
+
             nueva_fecha = input("Ingrese la fecha del gasto (YYYY-MM-DD): ").strip()
             try:
                 fecha_ingresada = date.fromisoformat(nueva_fecha)
