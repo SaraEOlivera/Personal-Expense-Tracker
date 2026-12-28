@@ -83,18 +83,17 @@ def buscar_gasto_categoria(categoria):
     #     print(f"Error en la base de datos {e}")
 
 def ver_mes_anio(mes, anio):
-    try:
-        with sqlite3.connect("bd/registro_gastos.db") as conexion:
-            cur = conexion.cursor()
-            cur.execute('SELECT detalle, importe FROM gastos WHERE strftime("%m", fecha) =? AND strftime("%Y", fecha) =? ORDER BY fecha', (mes, anio))
+    with sqlite3.connect("bd/registro_gastos.db") as conexion:
+        cur = conexion.cursor()
+        cur.execute('SELECT detalle, importe FROM gastos WHERE strftime("%m", fecha) =? AND strftime("%Y", fecha) =? ORDER BY fecha', (mes, anio))
 
-            fila = cur.fetchall()
+        fila = cur.fetchall()
             # print("aqui modifique", fila)
-            return fila
-    except sqlite3.OperationalError as e:
-        print(f"Error al ejecutar la operación: {e}")
-    except sqlite3.Error as e:
-        print(f"Error en la base de datos {e}")
+        return fila
+    # except sqlite3.OperationalError as e:
+    #     print(f"Error al ejecutar la operación: {e}")
+    # except sqlite3.Error as e:
+    #     print(f"Error en la base de datos {e}")
 
 def actualizar_gasto(detalle_nuevo, importe, categoria, fecha, item):
     try:

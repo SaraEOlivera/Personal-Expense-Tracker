@@ -96,7 +96,6 @@ def buscar_gastos():
     finally:
         print("Vuelve al menu anterior")
 
-
 def agregar_gasto(anio_min:int, anio_max:int)-> str:
     print("AGREGAR UN GASTO:")
     try:
@@ -246,73 +245,91 @@ def eliminar_gastos():
         print(f"{e}. Error.")
 
 def calcular_total():
-    print("CALCULAR TOTAL DE GASTOS INGRESADOS")
-    lista = db.ver_gastos()
-    if not lista:
-        print("No hay gastos registrados para calcular")
-    else:
-        print("**********************************")
-        print("Total de gastos registrados:")
-        suma = 0
-        for gasto in lista:
-            item, detalle, importe, categoria, fecha = gasto
-            suma += importe
-        print(f"Total: {suma}")
-
-def calcular_mensual():
-    print("CALCULAR TOTAL DE GASTOS MENSUALES")
-    mes_ingresado = input("Ingrese el mes del gasto: ")
-    mes_formateado = mes_ingresado.zfill(2)
-    if int(mes_formateado) < 1 or int(mes_formateado) > 12:
-        print(f"No se ingresó un mes correcto: {mes_formateado}")
-        return
-    anio_ingresado = input("Ingrese el año del gasto: ")
-    if int(anio_ingresado) < 2026 or int(anio_ingresado) > 2026:
-        print(f"{anio_ingresado} no es un año registrado")
-        return
-    if not mes_formateado or not anio_ingresado:
-        print(f"{mes_formateado} o {anio_ingresado} no son datos correctos")
-        return
-    else:
-        lista = db.ver_mes_anio(mes_formateado, anio_ingresado)
+    try:
+        print("CALCULAR TOTAL DE GASTOS INGRESADOS")
+        lista = db.ver_gastos()
         if not lista:
-            print(f"No hay gastos registrados el mes {mes_formateado} de {anio_ingresado}")
+            print("No hay gastos registrados para calcular")
         else:
             print("**********************************")
-            print(f"Gastos registrados el {mes_formateado} de {anio_ingresado}:")
+            print("Total de gastos registrados:")
             suma = 0
             for gasto in lista:
-                detalle, importe, = gasto
+                item, detalle, importe, categoria, fecha = gasto
                 suma += importe
-                print(f"{detalle}: ${importe}")
-            print(f"Total gastos mensuales: {suma}")
+            print(f"Total: {suma}")
+    except sqlite3.Error as e:
+        print(f"Error en la base de datos: {e}")
+
+def calcular_mensual():
+    try:
+        print("CALCULAR TOTAL DE GASTOS MENSUALES")
+        mes_ingresado = input("Ingrese el mes del gasto: ")
+
+        if not mes_ingresado.strip():
+            print(f"Ingresó un campo vacío")
+            return
+        mes_formateado = mes_ingresado.zfill(2)
+        if int(mes_formateado) < 1 or int(mes_formateado) > 12:
+            print(f"No se ingresó un mes correcto: {mes_formateado}")
+            return
+        anio_ingresado = input("Ingrese el año del gasto: ")
+        if not anio_ingresado.strip():
+            print(f"Ingresó un campo vacío")
+            return
+        
+        if int(anio_ingresado) < 2026 or int(anio_ingresado) > 2026:
+            print(f"{anio_ingresado} no es un año registrado")
+            return
+        if not mes_formateado or not anio_ingresado:
+            print(f"{mes_formateado} o {anio_ingresado} no son datos correctos")
+            return
+        else:
+            lista = db.ver_mes_anio(mes_formateado, anio_ingresado)
+            if not lista:
+                print(f"No hay gastos registrados el mes {mes_formateado} de {anio_ingresado}")
+            else:
+                print("**********************************")
+                print(f"Gastos registrados el {mes_formateado} de {anio_ingresado}:")
+                suma = 0
+                for gasto in lista:
+                    detalle, importe, = gasto
+                    suma += importe
+                    print(f"{detalle}: ${importe}")
+                print(f"Total gastos mensuales: {suma}")
+    except ValueError:
+        print(f"El mes y año ingresado: {mes_ingresado} y {anio_ingresado} deben ser numéricos")
+    except sqlite3.Error as e:
+        print(f"Error en la base de datos {e}")
 
 def agrupar_categorias():
-    print("AGRUPAR GASTOS SEGÚN CATEGORÍA")
-    lista = db.ver_gastos()
-    if not lista:
-        print("No hay gastos registrados para calcular")
-    else:
-        print("**********************************")
-        print("Gastos Y Categorías:")
+    try:
+        print("AGRUPAR GASTOS SEGÚN CATEGORÍA")
+        lista = db.ver_gastos()
+        if not lista:
+            print("No hay gastos registrados para calcular")
+        else:
+            print("**********************************")
+            print("Gastos Y Categorías:")
 
-        lista_importes = []
-        lista_categorias = []
-        for gasto in lista:
-            item, detalle, importe, categoria, fecha = gasto
-            lista_importes.append(importe)
-            lista_categorias.append(categoria.title())
-    
-        dic_categorias = {}
-        for indice, categoria in enumerate(lista_categorias):
-            importe = lista_importes[indice]
+            lista_importes = []
+            lista_categorias = []
+            for gasto in lista:
+                item, detalle, importe, categoria, fecha = gasto
+                lista_importes.append(importe)
+                lista_categorias.append(categoria.title())
+        
+            dic_categorias = {}
+            for indice, categoria in enumerate(lista_categorias):
+                importe = lista_importes[indice]
 
-            if categoria in dic_categorias:
-                dic_categorias[categoria] += importe
-            else: 
-                dic_categorias[categoria] = importe
+                if categoria in dic_categorias:
+                    dic_categorias[categoria] += importe
+                else: 
+                    dic_categorias[categoria] = importe
 
-        for categoria, importe in dic_categorias.items():
-            print(f"{categoria}: ${importe}")
-
+            for categoria, importe in dic_categorias.items():
+                print(f"{categoria}: ${importe}")
+    except sqlite3.Error as e:
+        print(f"Error en la base de datos: {e}")
 
