@@ -20,72 +20,67 @@ def crear_db():
         print(f"Error al crear la tabla {e}")
 
 def insertar_gasto(detalle, importe, categoria, fecha):
-    try:
-        with sqlite3.connect("bd/registro_gastos.db") as conexion:
-            cur = conexion.cursor()
-            cur.execute('''INSERT INTO gastos (detalle, importe, categoria, fecha)
-                    VALUES(?, ?, ?, ?)''', (detalle, importe, categoria, fecha))
-            conexion.commit()
+    with sqlite3.connect("bd/registro_gastos.db") as conexion:
+        cur = conexion.cursor()
+        cur.execute('''INSERT INTO gastos (detalle, importe, categoria, fecha)
+            VALUES(?, ?, ?, ?)''', (detalle, importe, categoria, fecha))
+        conexion.commit()
 
-            return cur.lastrowid
+        return cur.lastrowid
     
-    except sqlite3.IntegrityError as e:
-        print(f"Error en la restriccion de integridad de la BD {e}")
-    except sqlite3.Error as e:
-        print(f"Error en la base de datos {e}")
+    # except sqlite3.IntegrityError as e:
+    #     print(f"Error en la restriccion de integridad de la BD {e}")
+    # except sqlite3.Error as e:
+    #     print(f"Error en la base de datos {e}")
 
 def ver_gastos():
-    try:
-        with sqlite3.connect("bd/registro_gastos.db") as conexion:
-            cur = conexion.cursor()
-            cur.execute('SELECT id as numero, detalle, importe, categoria, fecha FROM gastos ORDER BY fecha')
-            filas = cur.fetchall()
+    with sqlite3.connect("bd/registro_gastos.db") as conexion:
+        cur = conexion.cursor()
+        cur.execute('SELECT id as numero, detalle, importe, categoria, fecha FROM gastos ORDER BY fecha')
+        filas = cur.fetchall()
             # for fila in filas:
             #     print("Aqui modifique", fila)
-            return filas
-    except sqlite3.OperationalError as e:
-        print(f"Error al ejecutar la operacion: {e}")
-    except sqlite3.Error as e:
-        print(f"Error en la base de datos {e}")
+        return filas
+    # except sqlite3.OperationalError as e:
+    #     print(f"Error al ejecutar la operacion: {e}")
+    # except sqlite3.Error as e:
+    #     print(f"Error en la base de datos {e}")
 
 def buscar_gasto_mes(mes, anio):
-    try:
-        with sqlite3.connect("bd/registro_gastos.db") as conexion:
-            cur = conexion.cursor()
-            cur.execute('SELECT detalle, importe, fecha FROM gastos WHERE strftime("%m", fecha) =? AND strftime("%Y", fecha) =? ORDER BY fecha', (mes, anio))
-            fila = cur.fetchall()
-            return fila
-    except sqlite3.OperationalError as e:
-        print(f"Error al ejecutar la operación: {e}")
-    except sqlite3.Error as e:
-        print(f"Error en la base de datos {e}")
+    with sqlite3.connect("bd/registro_gastos.db") as conexion:
+        cur = conexion.cursor()
+        cur.execute('SELECT detalle, importe, fecha FROM gastos WHERE strftime("%m", fecha) =? AND strftime("%Y", fecha) =? ORDER BY fecha', (mes, anio))
+        fila = cur.fetchall()
+        return fila
+    # except sqlite3.OperationalError as e:
+    #     print(f"Error al ejecutar la operación: {e}")
+    # except sqlite3.Error as e:
+    #     print(f"Error en la base de datos {e}")
 
 def buscar_gasto_detalle(detalle):
-    try:
-        with sqlite3.connect("bd/registro_gastos.db") as conexion:
-            cur = conexion.cursor()
-            cur.execute('SELECT id, detalle, importe, fecha FROM gastos WHERE detalle LIKE ? ORDER BY fecha', (f"%{detalle}%",))
-            fila = cur.fetchall()
+    with sqlite3.connect("bd/registro_gastos.db") as conexion:
+        cur = conexion.cursor()
+        cur.execute('SELECT id, detalle, importe, fecha FROM gastos WHERE detalle LIKE ? ORDER BY fecha', (f"%{detalle}%",))
+        fila = cur.fetchall()
             # print("aqui modifique", fila)
 
-            return fila
-    except sqlite3.OperationalError as e:
-        print(f"Error al ejecutar la operación: {e}")
-    except sqlite3.Error as e:
-        print(f"Error en la base de datos {e}")
+        return fila
+    # except sqlite3.OperationalError as e:
+    #     print(f"Error al ejecutar la operación: {e}")
+    # except sqlite3.Error as e:
+    #     print(f"Error en la base de datos {e}")
 
 def buscar_gasto_categoria(categoria):
-    try:
-        with sqlite3.connect("bd/registro_gastos.db") as conexion:
-            cur = conexion.cursor()
-            cur.execute('SELECT detalle, importe, fecha FROM gastos WHERE categoria LIKE ? ORDER BY fecha', (f"%{categoria}%",))
-            fila = cur.fetchall()
+    with sqlite3.connect("bd/registro_gastos.db") as conexion:
+        cur = conexion.cursor()
+        cur.execute('SELECT detalle, importe, fecha FROM gastos WHERE categoria LIKE ? ORDER BY fecha', (f"%{categoria}%",))
+        fila = cur.fetchall()
             # print("aqui modifique", fila)
-            return fila
-    except sqlite3.OperationalError as e:
-        print(f"Error al ejecutar la operación: {e}")
-    except sqlite3.Error as e:
-        print(f"Error en la base de datos {e}")
+        return fila
+    # except sqlite3.OperationalError as e:
+    #     print(f"Error al ejecutar la operación: {e}")
+    # except sqlite3.Error as e:
+    #     print(f"Error en la base de datos {e}")
 
 def ver_mes_anio(mes, anio):
     try:

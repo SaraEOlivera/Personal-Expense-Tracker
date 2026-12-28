@@ -1,19 +1,23 @@
+import sqlite3
 from datetime import date
 from datetime import datetime
 import validaciones
 import db
 
 def ver_gastos():
-    print("GASTOS REGISTRADOS")
-    lista = db.ver_gastos()
-    if not lista:
-        print("No hay gastos registrados")
-    else:
-        print("**********************************")
-        print("Estos son los gastos registrados:")
-        for gasto in lista:
-            numero, detalle, importe, categoria, fecha = gasto
-            print(f"{numero}. {detalle}: ${importe} categoria: {categoria} - {fecha}")
+    try:
+        print("GASTOS REGISTRADOS")
+        lista = db.ver_gastos()
+        if not lista:
+            print("No hay gastos registrados")
+        else:
+            print("**********************************")
+            print("Estos son los gastos registrados:")
+            for gasto in lista:
+                numero, detalle, importe, categoria, fecha = gasto
+                print(f"{numero}. {detalle}: ${importe} categoria: {categoria} - {fecha}")
+    except sqlite3.Error as e:
+        print(f"Hay un error en la base de datos: {e}")
 
 def buscar_gastos():
     salir = False
@@ -83,6 +87,8 @@ def buscar_gastos():
                     salir = True
             except ValueError:
                 print("Elegir una opción para buscar gastos.")
+            except sqlite3.Error as e:
+                print(f"Hay un error en la base de datos: {e}")
             except Exception as e:
                 print(f"{e}. Error.")
     except KeyboardInterrupt:
@@ -90,18 +96,6 @@ def buscar_gastos():
     finally:
         print("Vuelve al menu anterior")
 
-# def tiene_letras(texto):
-#     for letra in texto:
-#         if letra.isalpha():
-#             return True
-#         else:
-#             return False
-
-# def importe_invalido(importe):
-#     if not math.isfinite(importe) or importe <= 0:
-#         return True
-#     else:
-#         return False
 
 def agregar_gasto(anio_min:int, anio_max:int)-> str:
     print("AGREGAR UN GASTO:")
@@ -140,6 +134,8 @@ def agregar_gasto(anio_min:int, anio_max:int)-> str:
 
     except ValueError:
         print("Escribir los gastos de forma numérica y mayores a 0.")
+    except sqlite3.Error as e:
+        print(f"EL gasto no fue agregado por un error en la base de datos: {e}")
     except Exception as e:
         print(f"{e}. Error.")
 
@@ -184,7 +180,7 @@ def actualizar_gastos():
                 return
             
             nuevo_importe = float(input("Ingrese el nuevo importe: "))
-            if validaciones.importe_invalido(importe):
+            if validaciones.importe_invalido(nuevo_importe):
                 print(f"{nuevo_importe} debe corresponder con el importe del gasto y ser un número mayor a 0")
                 return
 
