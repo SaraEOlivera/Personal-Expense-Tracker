@@ -33,29 +33,31 @@ def buscar_gastos():
 
                 opcion = int(input("Ingrese una opcion para buscar gastos: "))
                 if opcion == 1:
-                    mes_ingresado = input("Ingrese el mes del gasto: ").strip()
-                    mes_formateado = mes_ingresado.zfill(2)
-                    if int(mes_formateado) < 1 or int(mes_formateado) > 12:
-                        print(f"No ingresó el mes correcto: {mes_formateado}")
-                        return
-                    anio = input("Ingrese el año del gasto: ").strip()
-                    if int(anio) < 2025 or int(anio) > 2026:
-                        print(f"No ingresó el año correcto: {anio}")
-                        return
-                    if not mes_formateado or not anio:
-                        print(f"{mes_formateado} no es un dato correcto")
-                        return
-                    else:
-                        lista = db.buscar_gasto_mes(mes_formateado, anio)
-                        if not lista:
-                            print(f"No hay gastos registrados el mes {mes_formateado} de {anio}")
+                    try:
+                        mes_ingresado = input("Ingrese el mes del gasto: ").strip()
+                        mes_formateado = mes_ingresado.zfill(2)
+                        if int(mes_formateado) < 1 or int(mes_formateado) > 12:
+                            print(f"No ingresó el mes correcto: {mes_formateado}")
+                            return
+                        anio = input("Ingrese el año del gasto: ").strip()
+                        if int(anio) < 2025 or int(anio) > 2026:
+                            print(f"No ingresó el año correcto: {anio}")
+                            return
+                        if not mes_formateado or not anio:
+                            print(f"{mes_formateado} no es un dato correcto")
+                            return
                         else:
-                            print("**********************************")
-                            print(f"Gastos registrados el {mes_formateado} de {anio}:")
-                            for gasto in lista:
-                                detalle, importe, fecha = gasto
-                                print(f"{detalle}: ${importe} - {fecha}")
-
+                            lista = db.buscar_gasto_mes(mes_formateado, anio)
+                            if not lista:
+                                print(f"No hay gastos registrados el mes {mes_formateado} de {anio}")
+                            else:
+                                print("**********************************")
+                                print(f"Gastos registrados el {mes_formateado} de {anio}:")
+                                for gasto in lista:
+                                    detalle, importe, fecha = gasto
+                                    print(f"{detalle}: ${importe} - {fecha}")
+                    except ValueError:
+                        print(f"El mes ingresado y el año deben ser numéricos")
 
                 elif opcion == 2:
                     detalle = input("Ingrese el detalle de los gastos que busca: ").strip()
