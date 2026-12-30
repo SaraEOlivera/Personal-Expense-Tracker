@@ -31,7 +31,7 @@ def fecha_invalida(fecha):
 
 def str_a_fecha(fecha):
     try:
-        formato_fecha = datetime.strptime(fecha, "%Y-%m-%d")
+        formato_fecha = datetime.strptime(fecha, "%d-%m-%Y")
         return formato_fecha.date()
     except ValueError:
         return None
