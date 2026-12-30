@@ -96,27 +96,25 @@ def ver_mes_anio(mes, anio):
     #     print(f"Error en la base de datos {e}")
 
 def actualizar_gasto(detalle_nuevo, importe, categoria, fecha, item):
-    try:
-        with sqlite3.connect("bd/registro_gastos.db") as conexion:   
-            cur = conexion.cursor()
-            cur.execute('''UPDATE gastos
-            SET  detalle=?, importe=?, categoria=?, fecha=?
-            WHERE id = ?  ''',(detalle_nuevo, importe, categoria, fecha, item))
-            conexion.commit()
-        print(f"{cur.rowcount} gastos modificados")
-    except sqlite3.Error as e:
-        print(f"Error en la base de datos {e}")
+    with sqlite3.connect("bd/registro_gastos.db") as conexion:   
+        cur = conexion.cursor()
+        cur.execute('''UPDATE gastos
+        SET  detalle=?, importe=?, categoria=?, fecha=?
+        WHERE id = ?  ''',(detalle_nuevo, importe, categoria, fecha, item))
+        conexion.commit()
+    print(f"{cur.rowcount} gastos modificados")
+    # except sqlite3.Error as e:
+    #     print(f"Error en la base de datos {e}")
 
 def eliminar_gasto(item):
-    try:
-        with sqlite3.connect("bd/registro_gastos.db") as conexion:   
-            cur = conexion.cursor()
-            cur.execute('''DELETE FROM gastos
-            WHERE id = ?''', (item,))
-            conexion.commit()
-            print(f"{cur.rowcount} gastos eliminados")
-    except sqlite3.Error as e:
-        print(f"Error en la base de datos {e}")
+    with sqlite3.connect("bd/registro_gastos.db") as conexion:   
+        cur = conexion.cursor()
+        cur.execute('''DELETE FROM gastos
+        WHERE id = ?''', (item,))
+        conexion.commit()
+        print(f"{cur.rowcount} gastos eliminados")
+    # except sqlite3.Error as e:
+    #     print(f"Error en la base de datos {e}")
 
 
 

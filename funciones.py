@@ -196,6 +196,8 @@ def actualizar_gastos():
 
     except ValueError:
         print("Escribir los datos de forma numérica y mayores a 0.")
+    except sqlite3.Error as e:
+        print(f"Hay un error en la base de datos: {e}")
     except Exception as e:
         print(f"{e}. Error.")
 
@@ -243,6 +245,8 @@ def eliminar_gastos():
                 return
     except ValueError:
         print("Escribir los números en forma numérica")
+    except sqlite3.Error as e:
+        print(f"Hay un error en la base de datos: {e}")
     except Exception as e:
         print(f"{e}. Error.")
 
